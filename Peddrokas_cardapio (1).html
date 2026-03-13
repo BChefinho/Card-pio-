@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peddroka's Lanches | Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFB400;
+            --accent: #1A1A1A;
+            --surface: #242424;
+            --text-main: #FFFFFF;
+            --text-dim: #A0A0A0;
+            --success: #25D366;
+            --pix: #32BCAD;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0F0F0F;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--accent);
+            min-height: 100vh;
+            padding-bottom: 220px;
+        }
+
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(255,180,0,0.1) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .brand-title { font-size: 32px; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        .category-name {
+            padding: 25px 20px 10px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .item-card {
+            background: var(--surface);
+            margin: 10px 15px;
+            padding: 15px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .item-info { flex: 1; padding-right: 10px; }
+        .item-name { font-weight: 700; font-size: 16px; display: block; }
+        .item-desc { font-size: 12px; color: var(--text-dim); margin-top: 4px; line-height: 1.4; }
+        .item-price { color: var(--primary); font-weight: 800; margin-top: 8px; display: block; font-size: 15px; }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #111;
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .btn-math {
+            width: 32px; height: 32px; border-radius: 10px; border: none;
+            background: var(--primary); color: #000; font-weight: 800; cursor: pointer;
+        }
+
+        .qty-val { font-weight: 800; min-width: 15px; text-align: center; }
+
+        .form-box { padding: 20px; background: rgba(255,255,255,0.02); margin-top: 20px; border-top: 1px solid #333; }
+        .section-title { font-size: 13px; color: var(--primary); margin: 20px 0 10px; font-weight: 800; text-transform: uppercase; }
+
+        input, select, textarea {
+            width: 100%; background: var(--surface); border: 1px solid #333;
+            border-radius: 12px; padding: 15px; color: white; margin-bottom: 15px; font-size: 15px; font-family: inherit;
+        }
+
+        .alert-box {
+            background: rgba(255, 180, 0, 0.1); border: 1px solid var(--primary);
+            padding: 15px; border-radius: 12px; font-size: 14px; color: var(--primary);
+            margin-bottom: 15px; display: none; text-align: center;
+        }
+
+        .pix-box { background: rgba(50, 188, 173, 0.1); border: 1px solid var(--pix); color: white; }
+        .pix-details { font-size: 12px; margin-top: 8px; line-height: 1.4; opacity: 0.9; }
+        .btn-copy {
+            background: var(--pix); color: #000; border: none; padding: 12px;
+            border-radius: 10px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 10px;
+        }
+
+        .footer-sticky {
+            position: fixed; bottom: 0; width: 100%; max-width: 500px;
+            background: rgba(26, 26, 26, 0.98); padding: 20px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.5); border-top: 1px solid #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .price-summary { display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; }
+        .total-value { font-size: 28px; font-weight: 800; color: var(--primary); }
+
+        .btn-order {
+            background: var(--success); color: white; border: none; width: 100%;
+            padding: 20px; border-radius: 18px; font-size: 18px; font-weight: 800;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1 class="brand-title">PEDDROKA'S</h1>
+        <div style="background: rgba(37, 211, 102, 0.1); color: var(--success); display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 10px;">● Aberto para Pedidos</div>
+    </header>
+
+    <div id="menu-sections"></div>
+
+    <div class="form-box">
+        <h2 style="text-align: center; margin-bottom: 10px;">🛒 Finalizar</h2>
+        
+        <div class="section-title">📍 Informações de Entrega</div>
+        <input type="text" id="c-name" placeholder="Nome Completo">
+        
+        <select id="c-bairro" onchange="calcTotal()">
+            <option value="" data-fee="0">Selecione seu Bairro</option>
+            <option value="Perequê Mirim" data-fee="4">Perequê Mirim (R$ 4,00)</option>
+            <option value="Travessão" data-fee="4">Travessão (R$ 4,00)</option>
+            <option value="Tarumã" data-fee="4">Tarumã (R$ 4,00)</option>
+            <option value="Vapapesca" data-fee="4">Vapapesca (R$ 4,00)</option>
+            <option value="Pegorelly" data-fee="5">Pegorelly (R$ 5,00)</option>
+            <option value="Canto do Mar" data-fee="5">Canto do Mar (R$ 5,00)</option>
+            <option value="Barranco Alto" data-fee="5">Barranco Alto (R$ 5,00)</option>
+            <option value="Enseada" data-fee="6">Enseada (R$ 6,00)</option>
+            <option value="Porto Novo" data-fee="6">Porto Novo (R$ 6,00)</option>
+            <option value="Jaraguá" data-fee="6">Jaraguá (R$ 6,00)</option>
+            <option value="Golfinho" data-fee="10">Golfinho (R$ 10,00)</option>
+            <option value="Indaiá" data-fee="12">Indaiá (R$ 12,00)</option>
+            <option value="Centro Caraguá" data-fee="15">Centro Caraguá (R$ 15,00)</option>
+            <option value="Martin de Sá" data-fee="20">Martin de Sá (R$ 20,00)</option>
+        </select>
+
+        <textarea id="c-address" rows="3" placeholder="Rua, Número e Ponto de Referência"></textarea>
+
+        <div class="section-title">📝 Observações / Adicionais</div>
+        <textarea id="c-obs" rows="2" placeholder="Ex: Sem cebola, hambúrguer bem passado..."></textarea>
+
+        <div class="section-title">💳 Forma de Pagamento</div>
+        <select id="c-pay" onchange="handlePayment()">
+            <option value="">Escolha o pagamento...</option>
+            <option value="Pix">Pix (Transferência)</option>
+            <option value="Cartão">Cartão na Entrega</option>
+            <option value="Dinheiro">Dinheiro</option>
+        </select>
+
+        <div id="cash-group" style="display:none">
+            <input type="number" id="c-cash" placeholder="Pagará com quanto em dinheiro?" oninput="calcChange()">
+            <div id="change-alert" class="alert-box"></div>
+        </div>
+
+        <div id="pix-group" class="alert-box pix-box">
+            <p style="font-size: 13px; opacity: 0.8;">Chave Pix (CPF):</p>
+            <p style="font-weight: 800; color: var(--pix); font-size: 18px; margin: 5px 0;" id="pix-key">264.210.058-88</p>
+            <div class="pix-details">
+                <b>Titular:</b> Pedro Marcelo do Amaral Santos<br>
+                <b>Banco:</b> Santander
+            </div>
+            <button class="btn-copy" onclick="copyPix()">📋 Copiar CPF</button>
+        </div>
+    </div>
+
+    <div class="footer-sticky">
+        <div class="price-summary">
+            <span style="color: var(--text-dim); font-size: 14px;">Total do Pedido</span>
+            <span class="total-value" id="view-total">R$ 0,00</span>
+        </div>
+        <button class="btn-order" onclick="sendToWhatsapp()">🚀 ENVIAR PEDIDO</button>
+    </div>
+</div>
+
+<script>
+    const database = [
+        {
+            category: "🚀 Combos Promocionais",
+            items: [
+                { n: "Combo 4 X-Salada", p: 75.00, d: "4 X-Salada + Refri Tiss 2L" },
+                { n: "Combo Mix", p: 42.00, d: "1 X-Salada + 1 X-Bacon + 2 Caçulinhas" },
+                { n: "Combo 2 X-Bacon Salada", p: 48.00, d: "2 X-Bacon Salada + 2 Caçulinhas" }
+            ]
+        },
+        {
+            category: "🍔 No Pão de Hambúrguer",
+            items: [
+                { n: "X-Tudo", p: 40.00, d: "Hambúrguer, bacon, ovo, presunto, queijo, contra, frango, calabresa e salada" },
+                { n: "X-Bacon Salada", p: 25.00, d: "Hambúrguer, queijo, bacon e salada" },
+                { n: "X-Bacon", p: 23.00, d: "Hambúrguer, queijo e bacon" },
+                { n: "X-Salada", p: 21.50, d: "Hambúrguer, queijo e salada" },
+                { n: "X-Egg Salada", p: 22.00, d: "Hambúrguer, queijo, ovo e salada" },
+                { n: "X-Egg", p: 19.50, d: "Hambúrguer, queijo e ovo" },
+                { n: "X-Burguer", p: 18.00, d: "Pão, hambúrguer e queijo" },
+                { n: "Burguer", p: 15.00, d: "Pão e hambúrguer simples" }
+            ]
+        },
+        {
+            category: "🥖 Na Baguete (Prensados)",
+            items: [
+                { n: "X-Peddroka's", p: 33.00, d: "Contra filé, calabresa, queijo e salada" },
+                { n: "X-Contra Salada", p: 30.00, d: "Contra filé, queijo e salada" },
+                { n: "X-Contra", p: 28.00, d: "Contra filé e queijo" },
+                { n: "X-Frango Salada", p: 26.00, d: "Filé de frango, queijo e salada" },
+                { n: "X-Frango", p: 24.00, d: "Filé de frango e queijo" },
+                { n: "X-Calabresa Salada", p: 25.00, d: "Calabresa, queijo e salada" },
+                { n: "X-Calabresa", p: 23.00, d: "Calabresa e queijo" },
+                { n: "Americano", p: 22.00, d: "Presunto, queijo, ovo e salada" },
+                { n: "Misto Quente", p: 16.00, d: "Presunto e queijo derretido" },
+                { n: "X-Queijo", p: 15.00, d: "Pão e queijo" }
+            ]
+        },
+        {
+            category: "🥤 Bebidas",
+            items: [
+                { n: "Coca-Cola 2L", p: 16.00, d: "Original ou Zero" },
+                { n: "Refri Tiss 2L", p: 10.00, d: "Guaraná ou Laranja" },
+                { n: "Coca-Cola 600ml", p: 8.50, d: "Garrafa individual" },
+                { n: "Refrigerante Lata", p: 6.00, d: "350ml (Coca, Guaraná, Fanta)" },
+                { n: "Suco Lata", p: 7.00, d: "Del Valle Uva ou Pêssego" },
+                { n: "Caçulinha", p: 3.50, d: "Antarctica 237ml" },
+                { n: "Água Mineral", p: 4.00, d: "500ml sem gás" }
+            ]
+        }
+    ];
+
+    let cart = {};
+
+    function render() {
+        const container = document.getElementById('menu-sections');
+        container.innerHTML = database.map(sec => `
+            <div class="category-name">${sec.category}</div>
+            ${sec.items.map(item => `
+                <div class="item-card">
+                    <div class="item-info">
+                        <span class="item-name">${item.n}</span>
+                        <span class="item-desc">${item.d}</span>
+                        <span class="item-price">R$ ${item.p.toFixed(2).replace('.',',')}</span>
+                    </div>
+                    <div class="qty-control">
+                        <button class="btn-math" onclick="updateQty('${item.n}', -1, ${item.p})">-</button>
+                        <span class="qty-val" id="q-${item.n}">0</span>
+                        <button class="btn-math" onclick="updateQty('${item.n}', 1, ${item.p})">+</button>
+                    </div>
+                </div>
+            `).join('')}
+        `).join('');
+    }
+
+    function updateQty(name, mod, price) {
+        if (!cart[name]) cart[name] = { q: 0, p: price };
+        cart[name].q = Math.max(0, cart[name].q + mod);
+        document.getElementById(`q-${name}`).innerText = cart[name].q;
+        calcTotal();
+    }
+
+    function calcTotal() {
+        let sub = 0;
+        for (let k in cart) sub += cart[k].q * cart[k].p;
+        const b = document.getElementById('c-bairro');
+        const fee = parseFloat(b.options[b.selectedIndex].getAttribute('data-fee') || 0);
+        const total = sub + fee;
+        document.getElementById('view-total').innerText = `R$ ${total.toFixed(2).replace('.',',')}`;
+        return { sub, fee, total };
+    }
+
+    function handlePayment() {
+        const p = document.getElementById('c-pay').value;
+        document.getElementById('cash-group').style.display = p === 'Dinheiro' ? 'block' : 'none';
+        document.getElementById('pix-group').style.display = p === 'Pix' ? 'block' : 'none';
+        calcChange();
+    }
+
+    function calcChange() {
+        const { total } = calcTotal();
+        const cash = parseFloat(document.getElementById('c-cash').value || 0);
+        const alert = document.getElementById('change-alert');
+        if (cash > total) {
+            alert.style.display = 'block';
+            alert.innerHTML = `✅ <b>Confirmado:</b> Você receberá <b>R$ ${(cash - total).toFixed(2).replace('.',',')}</b> de troco.`;
+        } else if (cash > 0 && cash < total) {
+            alert.style.display = 'block';
+            alert.innerHTML = `⚠️ O valor informado é menor que o total.`;
+        } else {
+            alert.style.display = 'none';
+        }
+    }
+
+    function copyPix() {
+        navigator.clipboard.writeText("26421005888");
+        alert("CPF Copiado para o Pix! (26421005888)");
+    }
+
+    function sendToWhatsapp() {
+        const { sub, fee, total } = calcTotal();
+        const name = document.getElementById('c-name').value;
+        const addr = document.getElementById('c-address').value;
+        const bairro = document.getElementById('c-bairro').value;
+        const pay = document.getElementById('c-pay').value;
+        const obs = document.getElementById('c-obs').value;
+
+        if (total <= fee) return alert("Adicione algo ao pedido primeiro!");
+        if (!name || !addr || !bairro || !pay) return alert("Preencha as informações de entrega e pagamento!");
+
+        let itens = "";
+        for (let k in cart) {
+            if (cart[k].q > 0) itens += `✅ *${cart[k].q}x* ${k}\n`;
+        }
+
+        let msg = `*NOVO PEDIDO - PEDDROKA'S*\n\n`;
+        msg += `👤 *Cliente:* ${name}\n`;
+        msg += `🏠 *Endereço:* ${addr}\n`;
+        msg += `📍 *Bairro:* ${bairro}\n`;
+        msg += `--------------------------\n`;
+        msg += itens;
+        if(obs) msg += `\n📝 *Observação:* _${obs}_\n`;
+        msg += `--------------------------\n`;
+        msg += `*Subtotal:* R$ ${sub.toFixed(2).replace('.',',')}\n`;
+        msg += `*Entrega:* R$ ${fee.toFixed(2).replace('.',',')}\n`;
+        msg += `💰 *TOTAL:* R$ ${total.toFixed(2).replace('.',',')}\n\n`;
+        msg += `💳 *Pagamento:* ${pay}`;
+
+        if(pay === 'Dinheiro') {
+            const cash = parseFloat(document.getElementById('c-cash').value || 0);
+            if(cash > total) {
+                msg += `\n💵 *Paga com:* R$ ${cash.toFixed(2).replace('.',',')}`;
+                msg += `\n📦 *LEVAR TROCO DE:* R$ ${(cash-total).toFixed(2).replace('.',',')}`;
+            } else {
+                msg += `\n💵 *Dinheiro:* Sem troco.`;
+            }
+        } else if(pay === 'Pix') {
+            msg += `\n_Vou enviar o comprovante agora!_`;
+        }
+
+        window.location.href = `https://wa.me/5512997815448?text=${encodeURIComponent(msg)}`;
+    }
+
+    render();
+</script>
+</body>
+</html>
